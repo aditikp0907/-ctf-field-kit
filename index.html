@@ -93,6 +93,12 @@ td code{white-space:nowrap}
 .grp{font:700 20px/1.2 system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:26px 0 4px}
 @media(max-width:860px){.op{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.op>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){.op{grid-template-columns:minmax(0,1fr)}}
+.olgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:6px 0 24px}
+.olink{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.olink:hover{border-color:var(--teal)}
+.olink b{color:var(--teal);font-weight:600;word-break:break-word}
+.olink small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.olh{font:700 19px/1.2 var(--serif,inherit);margin:20px 0 2px}
 </style>
 </head>
 <body>
@@ -108,6 +114,7 @@ td code{white-space:nowrap}
     <button role="tab" data-t="cats" aria-selected="false">Categories</button>
     <button role="tab" data-t="tools" aria-selected="false">All tools A–Z</button>
     <button role="tab" data-t="machines" aria-selected="false">Using Kali &amp; WSL</button>
+    <button role="tab" data-t="online" aria-selected="false">Online tools</button>
   </div>
 </div></div>
 
@@ -133,12 +140,17 @@ td code{white-space:nowrap}
   <section class="panel" id="p-machines" hidden>
     <p class="hint">Every task with the exact command for each machine. Commands go in the Kali terminal unless marked "Windows".</p>
     <div class="two" style="margin-bottom:18px">
-      <div class="box"><h2>Kali VM</h2><p><b>Where:</b> your VM’s <code>.vmx</code> file &middot; give it a roomy disk, 4 CPUs and 4&ndash;6 GB RAM<br><b>Login:</b> user <code>kali</code><br><b>Open a terminal:</b> click the terminal icon in the top bar, or press <code>Ctrl+Alt+T</code>.<br><b>Your files:</b> <code>/home/kali</code> (shortcut <code>~</code>)</p></div>
-      <div class="box"><h2>WSL Kali</h2><p><b>Where:</b> the <code>kali-linux</code> WSL distro &middot; cap its RAM in <code>%USERPROFILE%\.wslconfig</code><br><b>Login:</b> opens straight in as <code>kali</code><br><b>Open a terminal:</b> Windows Terminal &rarr; Kali tab, or type <code>wsl -d kali-linux</code> in PowerShell.<br><b>Your Windows drives:</b> <code>/mnt/c</code>, <code>/mnt/d</code>, ...</p></div>
+      <div class="box"><h2>Kali VM</h2><p><b>Where:</b> your VM’s <code>.vmx</code> file &middot; a roomy disk, 4 CPUs, 4&ndash;6 GB RAM<br><b>Login:</b> user <code>kali</code><br><b>Open a terminal:</b> click the terminal icon in the top bar, or press <code>Ctrl+Alt+T</code>.<br><b>Your files:</b> <code>/home/kali</code> (shortcut <code>~</code>)</p></div>
+      <div class="box"><h2>WSL Kali</h2><p><b>Where:</b> the <code>kali-linux</code> WSL distro &middot; cap RAM in <code>%USERPROFILE%\.wslconfig</code><br><b>Login:</b> opens straight in as <code>kali</code><br><b>Open a terminal:</b> Windows Terminal &rarr; Kali tab, or type <code>wsl -d kali-linux</code> in PowerShell.<br><b>Your Windows drives:</b> <code>/mnt/c</code>, <code>/mnt/d</code>, ...</p></div>
     </div>
     <div class="filt" id="opsfilt"></div>
     <div id="ops"></div>
     <p class="hint" style="margin-top:16px">Use these tools only on CTF targets and systems you are allowed to test.</p>
+  </section>
+
+  <section class="panel" id="p-online" hidden>
+    <p class="hint">Browser tools, for when a website is quicker than the local tool or you are on a machine without Kali. They open in a new tab. For a file you already have, the local Kali tool is usually faster and keeps your data private &mdash; paste nothing sensitive into a public website.</p>
+    <div id="onlinegrid"></div>
   </section>
 </div></main>
 
@@ -224,6 +236,66 @@ const OPS=[
 ["Fix problems","Free space","sudo apt clean\nrm -rf ~/.cache/pip","sudo apt clean\nrm -rf ~/.cache/pip",""],
 ["Fix problems","Check RAM","free -h","free -h","If things get slow, close WSL (wsl --shutdown) while using the VM, or the other way round."]
 ];
+const OL=[
+["Encoding & crypto",[
+ ["CyberChef","https://gchq.github.io/CyberChef/","Encode/decode, crypto, data recipes; 'Magic' auto-detects layers"],
+ ["dCode","https://www.dcode.fr/en","Classical ciphers, encodings, math solvers"],
+ ["FactorDB","http://factordb.com/","Look up the factorisation of a big number N (RSA)"],
+ ["Alpertron ECM","https://www.alpertron.com.ar/ECM.HTM","Factor integers in the browser"],
+ ["quipqiup","https://quipqiup.com/","Auto-solve substitution ciphers"],
+ ["Boxentriq","https://www.boxentriq.com/code-breaking","Cipher identifier + many breakers"]
+]],
+["Hashes & passwords",[
+ ["CrackStation","https://crackstation.net/","Free lookup of common password hashes"],
+ ["hashes.com","https://hashes.com/en/decrypt/hash","Hash lookup + identifier"],
+ ["Hash Analyzer","https://www.tunnelsup.com/hash-analyzer/","Identify a hash type"]
+]],
+["OSINT, DNS & recon",[
+ ["crt.sh","https://crt.sh/","Certificate logs -> subdomains for a domain"],
+ ["DNSDumpster","https://dnsdumpster.com/","DNS + subdomain map"],
+ ["ViewDNS.info","https://viewdns.info/","Reverse IP, DNS, whois, more"],
+ ["MXToolbox","https://mxtoolbox.com/","DNS, MX, SPF, blacklist checks"],
+ ["SecurityTrails","https://securitytrails.com/","Historical DNS + subdomains"],
+ ["Shodan","https://www.shodan.io/","Search internet-connected hosts/services"],
+ ["Censys","https://search.censys.io/","Host + certificate search"],
+ ["urlscan.io","https://urlscan.io/","Scan + screenshot a URL safely"],
+ ["Wayback Machine","https://web.archive.org/","Old versions of a web page"],
+ ["Have I Been Pwned","https://haveibeenpwned.com/","Is an email in a breach"]
+]],
+["Geolocation & maps (GEOINT)",[
+ ["Google Maps","https://www.google.com/maps","Maps, Street View, places"],
+ ["Google Earth (web)","https://earth.google.com/web/","3D globe, imagery, measure"],
+ ["Google Earth Engine","https://earthengine.google.com/","Satellite imagery + analysis platform"],
+ ["Earth Engine Code Editor","https://code.earthengine.google.com/","Script satellite imagery (needs a free EE account)"],
+ ["SunCalc","https://www.suncalc.org/","Sun position + shadows -> time of day in a photo"],
+ ["Overpass Turbo","https://overpass-turbo.eu/","Query OpenStreetMap features (find a named place)"],
+ ["GeoHints","https://geohints.com/","Country clues: signs, plates, poles"],
+ ["Wikimapia","https://wikimapia.org/","Crowd-labelled world map"],
+ ["what3words","https://what3words.com/","3-word location codes"],
+ ["Yandex Maps","https://yandex.com/maps/","Strong for places outside the US / reverse clues"]
+]],
+["Image, stego & forensics",[
+ ["Aperi'Solve","https://www.aperisolve.com/","Runs zsteg, steghide, binwalk, exiftool on an upload"],
+ ["StegOnline","https://georgeom.net/StegOnline/upload","Bit-plane / LSB viewer in the browser"],
+ ["Forensically","https://29a.ch/photo-forensics/","ELA, clone detection, noise, metadata"],
+ ["FotoForensics","https://fotoforensics.com/","Error-level analysis for edited images"],
+ ["Jimpl","https://jimpl.com/","EXIF metadata + GPS on a map"],
+ ["TinEye","https://tineye.com/","Reverse image search"],
+ ["Google Images","https://images.google.com/","Reverse image search / Lens"]
+]],
+["Reversing, web & utilities",[
+ ["Decompiler Explorer","https://dogbolt.org/","Ghidra/IDA/Binary Ninja decompile in the browser"],
+ ["Compiler Explorer","https://godbolt.org/","See the assembly a bit of code compiles to"],
+ ["jwt.io","https://jwt.io/","Decode and inspect a JWT"],
+ ["regex101","https://regex101.com/","Build and test regular expressions"],
+ ["CyberChef","https://gchq.github.io/CyberChef/","Also the fastest URL/base/hex playground"],
+ ["ZXing decoder","https://zxing.org/w/decode","Decode a QR / barcode image online"],
+ ["EpochConverter","https://www.epochconverter.com/","Unix timestamps <-> dates"],
+ ["IT-Tools","https://it-tools.tech/","Many small dev/crypto utilities on one page"]
+]]
+];
+function linkCard(l){return `<a class="olink" href="${esc(l[1])}" target="_blank" rel="noopener noreferrer"><b>${esc(l[0])}</b><small>${esc(l[2])}</small></a>`}
+function renderOnline(){ $('onlinegrid').innerHTML=OL.map(g=>`<div class="olh">${esc(g[0])}</div><div class="olgrid">${g[1].map(linkCard).join('')}</div>`).join(''); }
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const cmd=t=>`<div class="cmd"><pre>${esc(t)}</pre><button class="copy">Copy</button></div>`;
 const chips=a=>`<div class="chips">${a.map(t=>`<button data-tool="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
@@ -241,16 +313,18 @@ let og='All';
 const OG=['All',...new Set(OPS.map(o=>o[0]))];
 function opRow(o){return `<div class="op"><div><h3>${esc(o[1])}</h3>${o[4]?`<div class="note">${esc(o[4])}</div>`:''}</div><div><div class="side">WSL Kali</div>${cmd(o[2])}</div><div><div class="side">Kali VM</div>${cmd(o[3])}</div></div>`}
 function renderOps(){ $('opsfilt').innerHTML=OG.map(g=>`<button aria-pressed="${g===og}" data-o="${esc(g)}">${esc(g)}</button>`).join(''); const gs=og==='All'?OG.slice(1):[og]; $('ops').innerHTML=gs.map(g=>`<div class="grp">${esc(g)}</div>`+OPS.filter(o=>o[0]===g).map(opRow).join('')).join(''); }
-function show(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['got','cats','tools','machines'].forEach(p=>$('p-'+p).hidden=p!==t); $('p-res').hidden=true; try{history.replaceState(null,'','#'+t)}catch(e){} }
+function show(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['got','cats','tools','machines','online'].forEach(p=>$('p-'+p).hidden=p!==t); $('p-res').hidden=true; try{history.replaceState(null,'','#'+t)}catch(e){} }
 function search(){ const q=$('q').value.trim().toLowerCase(); if(!q){ const s=document.querySelector('.tabs button[aria-selected=true]'); show(s?s.dataset.t:'got'); return; }
-  ['got','cats','tools','machines'].forEach(p=>$('p-'+p).hidden=true); const r=$('p-res'); r.hidden=false;
+  ['got','cats','tools','machines','online'].forEach(p=>$('p-'+p).hidden=true); const r=$('p-res'); r.hidden=false;
   const gs=G.map((g,i)=>[g,i]).filter(([g])=>(g[0]+' '+g[1]+' '+g[4]+' '+C[g[2]].n).toLowerCase().includes(q));
   const cs=Object.keys(C).filter(k=>(C[k].n+' '+C[k].t.join(' ')+' '+C[k].w).toLowerCase().includes(q));
   const os=OPS.filter(o=>o.join(' ').toLowerCase().includes(q));
   const ts=TOOLS.filter(t=>t.join(' ').toLowerCase().includes(q));
+  const ols=[]; OL.forEach(g=>g[1].forEach(l=>{ if((g[0]+' '+l[0]+' '+l[2]).toLowerCase().includes(q)) ols.push(l); }));
   let h='';
   if(gs.length) h+=`<h2>What you got</h2><div class="grid">${gs.map(([g,i])=>`<button class="pick" data-g="${i}" data-jump="1">${esc(g[0])}<small>${esc(g[1])}</small></button>`).join('')}</div>`;
   if(cs.length) h+=`<h2>Categories</h2><div class="grid">${cs.map(k=>`<button class="pick" data-c="${k}" data-jump="1">${esc(C[k].n)}<small>${catCount(k)} tools</small></button>`).join('')}</div>`;
+  if(ols.length) h+=`<h2>Online tools (${ols.length})</h2><div class="olgrid">`+ols.map(linkCard).join('')+`</div>`;
   if(ts.length) h+=`<h2>Tools (${ts.length})</h2><div class="scroll"><table class="stack"><thead><tr><th>Tool</th><th>What it is for</th><th>Category</th><th>Type this</th><th>On</th></tr></thead><tbody>${ts.map(row).join('')}</tbody></table></div>`;
   if(os.length) h+=`<h2>How to (${os.length})</h2>`+os.map(opRow).join('');
   r.innerHTML=h||`<p class="empty">Nothing matches "${esc(q)}". Try a file type (pcap, apk, jpg), a category or a tool name.</p>`;
@@ -268,8 +342,8 @@ document.addEventListener('click',async e=>{
 });
 $('q').addEventListener('input',search);
 $('clr').addEventListener('click',()=>{$('q').value='';search();$('q').focus();});
-renderGot(); renderCats(); renderTools(); renderOps();
-const h=location.hash.slice(1); show(['got','cats','tools','machines'].includes(h)?h:'got');
+renderGot(); renderCats(); renderTools(); renderOps(); renderOnline();
+const h=location.hash.slice(1); show(['got','cats','tools','machines','online'].includes(h)?h:'got');
 }
 </script>
 </body>
