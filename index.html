@@ -88,6 +88,12 @@ td code{white-space:nowrap}
 .count{font-size:14px;color:var(--mute);margin-bottom:8px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .box{background:var(--sand);padding:20px;border-radius:8px}
+.howto{margin-bottom:16px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.howto>summary{cursor:pointer;padding:14px 18px;font-weight:600;background:var(--sand);list-style:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary::before{content:"\25B8 ";color:var(--mute)}
+.howto[open]>summary::before{content:"\25BE "}
+.howto .box{border-radius:0}
 .box h2{font-size:20px}
 .empty{color:var(--mute);padding:20px 0}
 .res h2{font-size:18px;margin:18px 0 8px}
@@ -131,6 +137,23 @@ td code{white-space:nowrap}
   <section class="panel res" id="p-res" hidden></section>
 
   <section class="panel" id="p-got">
+    <details class="howto">
+      <summary>How to run a CTF with this kit &mdash; start to finish</summary>
+      <div class="box">
+        <h2>Before the event</h2>
+        <p>&bull; Boot both machines once and check your tools are there (WSL Kali and the VM).<br>
+        &bull; If the venue network is isolated or you want zero traffic, confirm the offline models are pulled (<code>CTF Offline AI</code> icon).<br>
+        &bull; Practise your weak categories beforehand &mdash; on the day, <b>you</b> are the solver; the kit just makes you fast.</p>
+        <h2>Each challenge &mdash; the loop</h2>
+        <p>1. <b>Read it &amp; name the category.</b> Not sure? Use the <b>What did you get?</b> buttons below, or run <code>ctf-triage &lt;file&gt;</code>.<br>
+        2. <b>Given a file?</b> Drag it onto the <code>Send to Kali</code> icon &rarr; it lands in <code>~/ctf/incoming</code> on both machines. Then <code>cd ~/ctf/incoming</code> and run that category's auto-solver (e.g. <code>stego-auto pic.png</code>, <code>forensics-auto cap.pcap</code>, <code>rev-auto bin</code>). See the <b>Work offline</b> tab for the full list.<br>
+        3. <b>A website or remote service?</b> <code>web-auto http://TARGET</code> or <code>net-auto IP</code>, or open Burp / <code>nc TARGET PORT</code> &mdash; follow the <b>Categories</b> drill for Web/Networking.<br>
+        4. <b>Stuck on the idea?</b> Open <code>CTF Offline AI</code> for direction (offline), and the matching <b>Categories</b> drill for the exact method. The AI is for ideas; the <b>tools give the real answer</b>.<br>
+        5. <b>Found something flag-shaped?</b> Run <code>flaghunt &lt;file-or-folder&gt;</code> over the tool output to pull it out.<br>
+        6. <b>Submit.</b> Check the flag format (usually <code>CTF{...}</code>) and paste it into the event portal. Move to the next one.</p>
+        <p class="hint" style="margin:6px 0 0">Only on the event's own targets. If the rules allow AI and the network is isolated, use the offline kit (local models + these tools) &mdash; it needs no internet.</p>
+      </div>
+    </details>
     <p class="hint">Pick what the challenge gave you. The drill on the right tells you what to do first.</p>
     <div class="got"><div class="grid" id="gotgrid"></div><div class="card" id="gotcard"></div></div>
   </section>
