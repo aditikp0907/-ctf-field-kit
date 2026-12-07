@@ -308,9 +308,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const mdc=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const cmd=t=>`<div class="cmd"><pre>${esc(t)}</pre><button class="copy">Copy</button></div>`;
 const chips=a=>`<div class="chips">${a.map(t=>`<button data-tool="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
-const gotHTML=g=>{const c=C[g[2]];return `<span class="tag">${esc(c.n)}</span><h2>${esc(g[0])}</h2><div class="lbl">Do this</div><ol>${g[3].map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="lbl">Commands</div>${cmd(g[4])}<div class="lbl">Where the flag usually hides</div><div class="where">${esc(c.w)}</div><div class="lbl">Tools for this category</div>${chips(c.t)}`};
-const catHTML=k=>{const c=C[k];return `<h2>${esc(c.n)}</h2><div class="where">${esc(c.w)}</div><div class="lbl">Steps, in order</div><ol>${c.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="lbl">Starter commands</div>${cmd(c.c)}<div class="lbl">Tools (click for details)</div>${chips(c.t)}`};
-const catCount=k=>{const n=C[k].n.split(' / ')[0].toLowerCase();return TOOLS.filter(t=>t[1].toLowerCase().includes(n)||(k==='devsecops'&&/cloud|devsecops|virtual/i.test(t[1]))||(k==='misc'&&/industrial/i.test(t[1]))).length};
+const gotHTML=g=>{const c=C[g[2]];return `<span class="tag">${esc(c.n)}</span><h2>${esc(g[0])}</h2><div class="lbl">Do this</div><ol>${g[3].map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="lbl">Commands</div>${cmd(g[4])}<div class="lbl">Where the flag usually hides</div><div class="where">${esc(c.w)}</div><div class="lbl">Tools for this category (${catTools(g[2]).length})</div>${chips(catTools(g[2]))}`};
+const catHTML=k=>{const c=C[k];return `<h2>${esc(c.n)}</h2><div class="where">${esc(c.w)}</div><div class="lbl">Steps, in order</div><ol>${c.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="lbl">Starter commands</div>${cmd(c.c)}<div class="lbl">Tools (${catTools(k).length}) &mdash; click for details</div>${chips(catTools(k))}`};
+const CATMAP={forensics:["Forensics"],web:["Web"],rev:["Reverse Engineering"],crypto:["Cryptography"],pwn:["Pwnable"],stego:["Steganography"],net:["Networking"],osint:["OSINT"],dark:["Dark Web"],mobile:["Mobile"],hw:["Hardware"],web3:["Web3 & Blockchain"],devsecops:["DevSecOps","Cloud Security","Virtualization & Containerization"],ai:["AI/ML"],misc:["Miscellaneous","Industrial Control Systems"]};
+const catTools=k=>TOOLS.filter(t=>t[1].split(' / ').some(c=>CATMAP[k].includes(c.trim()))).map(t=>t[0]);
+const catCount=k=>catTools(k).length;
 let gi=0,ck='forensics',cf='All';
 const $=id=>document.getElementById(id);
 function renderGot(){ $('gotgrid').innerHTML=G.map((g,i)=>`<button class="pick" aria-pressed="${i===gi}" data-g="${i}">${esc(g[0])}<small>${esc(g[1])}</small></button>`).join(''); $('gotcard').innerHTML=gotHTML(G[gi]); }
