@@ -145,7 +145,8 @@ td code{white-space:nowrap}
         &bull; If the venue network is isolated or you want zero traffic, confirm the offline models are pulled (<code>CTF Offline AI</code> icon).<br>
         &bull; Practise your weak categories beforehand &mdash; on the day, <b>you</b> are the solver; the kit just makes you fast.</p>
         <h2>Each challenge &mdash; the loop</h2>
-        <p>1. <b>Read it &amp; name the category.</b> Not sure? Use the <b>What did you get?</b> buttons below, or run <code>ctf-triage &lt;file&gt;</code>.<br>
+        <p>0. <b>When the event opens and shows its flag format</b>, set it once: <code>set-flag picoCTF</code> (or the event's prefix / a regex). Every solver then matches it.<br>
+        1. <b>Read it &amp; name the category.</b> Not sure? Use the <b>What did you get?</b> buttons below, or run <code>ctf-triage &lt;file&gt;</code>.<br>
         2. <b>Given a file?</b> Drag it onto the <code>Send to Kali</code> icon &rarr; it lands in <code>~/ctf/incoming</code> on both machines. Then <code>cd ~/ctf/incoming</code> and run that category's auto-solver (e.g. <code>stego-auto pic.png</code>, <code>forensics-auto cap.pcap</code>, <code>rev-auto bin</code>). See the <b>Work offline</b> tab for the full list.<br>
         3. <b>A website or remote service?</b> <code>web-auto http://TARGET</code> or <code>net-auto IP</code>, or open Burp / <code>nc TARGET PORT</code> &mdash; follow the <b>Categories</b> drill for Web/Networking.<br>
         4. <b>Stuck on the idea?</b> Open <code>CTF Offline AI</code> for direction (offline), and the matching <b>Categories</b> drill for the exact method. The AI is for ideas; the <b>tools give the real answer</b>.<br>
@@ -193,7 +194,8 @@ td code{white-space:nowrap}
     </div>
 
     <h2>One-command auto-solvers &mdash; every category</h2>
-    <p class="hint">17 commands, installed in <code>/usr/local/bin</code> on <b>both</b> WSL Kali and the VM. Each chains the tools you already have so a flag can fall out of a single command. File-based ones are fully offline; a few (web, networking, OSINT) need the live target or internet &mdash; marked below. Carved output lands in a folder next to the input.</p>
+    <p class="hint">Installed in <code>/usr/local/bin</code> on <b>both</b> WSL Kali and the VM. Each chains the tools you already have so a flag can fall out of a single command. File-based ones are fully offline; a few (web, networking, OSINT) need the live target or internet &mdash; marked below. Carved output lands in a folder next to the input.</p>
+    <div class="box" style="margin-bottom:14px;border-left:4px solid var(--ink)"><b>First, set the event's flag format once:</b> run <code>set-flag picoCTF</code> (or your event's prefix, e.g. <code>set-flag HTB</code>, <code>set-flag rootme</code>). Every auto-solver and <code>flaghunt</code> then matches <i>that</i> format instead of the generic one. For an odd format pass a regex: <code>set-flag 'FLAG-[0-9a-f]{32}'</code>. Check or reset with <code>set-flag show</code> / <code>set-flag clear</code>. (Set it on the Kali you're working in.)</div>
     <div class="scroll"><table class="stack">
       <thead><tr><th>Category</th><th>Command</th><th>How it helps</th><th>How to use it</th></tr></thead>
       <tbody>
@@ -213,7 +215,8 @@ td code{white-space:nowrap}
         <tr><td>Web <span class="bdg brd">needs target</span></td><td><code>web-auto</code></td><td>Headers, robots, exposed <code>.git</code>, whatweb fingerprint, ffuf dir brute, nuclei, flag in homepage. Then points to sqlmap/SSTImap/Burp.</td><td><code>web-auto http://TARGET</code></td></tr>
         <tr><td>Networking <span class="bdg brd">needs target</span></td><td><code>net-auto</code></td><td>nmap port sweep + service/script scan, then suggests the right follow-up (SMB, SNMP, web, raw nc).</td><td><code>net-auto 10.10.10.5</code></td></tr>
         <tr><td>OSINT <span class="bdg brd">needs internet</span></td><td><code>osint-auto</code></td><td>Detects username / email / domain and pivots: sherlock+maigret, holehe, or theHarvester+subfinder+dnsrecon.</td><td><code>osint-auto someuser</code></td></tr>
-        <tr><td>Find a flag anywhere</td><td><code>flaghunt</code></td><td>Greps a whole file or folder for flag shapes like <code>CTF{...}</code>. Run it over the carved folders above.</td><td><code>flaghunt ./carved_dir</code><br>other format: <code>FLAG='picoCTF\{[^}]+\}' flaghunt .</code></td></tr>
+        <tr><td>Find a flag anywhere</td><td><code>flaghunt</code></td><td>Greps a whole file or folder for the event's flag shape (set via <code>set-flag</code>, else generic <code>word{...}</code>). Run it over the carved folders above.</td><td><code>flaghunt ./carved_dir</code></td></tr>
+        <tr><td>Set flag format</td><td><code>set-flag</code></td><td>Tell every tool this event's flag format (do it once when the CTF shows it). All solvers + flaghunt then match it.</td><td><code>set-flag picoCTF</code><br>regex: <code>set-flag 'FLAG-[0-9a-f]{32}'</code></td></tr>
       </tbody>
     </table></div>
 
