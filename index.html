@@ -169,17 +169,28 @@ td code{white-space:nowrap}
       5. <b>Find the flag</b> &rarr; <code>flaghunt &lt;file-or-folder&gt;</code> scans everything the tools carved out.</p>
     </div>
 
-    <h2>One-command auto-solvers</h2>
-    <p class="hint">These are installed in <code>/usr/local/bin</code> on <b>both</b> WSL Kali and the VM. Each chains the tools you already have so a flag can fall out of a single command. Carved files are saved in a folder next to the input.</p>
+    <h2>One-command auto-solvers &mdash; every category</h2>
+    <p class="hint">17 commands, installed in <code>/usr/local/bin</code> on <b>both</b> WSL Kali and the VM. Each chains the tools you already have so a flag can fall out of a single command. File-based ones are fully offline; a few (web, networking, OSINT) need the live target or internet &mdash; marked below. Carved output lands in a folder next to the input.</p>
     <div class="scroll"><table class="stack">
-      <thead><tr><th>Command</th><th>How it helps</th><th>How to use it</th></tr></thead>
+      <thead><tr><th>Category</th><th>Command</th><th>How it helps</th><th>How to use it</th></tr></thead>
       <tbody>
-        <tr><td><code>ctf-triage</code></td><td>First look at <i>any</i> file when you don't know the category: file type, metadata, embedded files, strings, quick flag scan. Points you to the right next step.</td><td><code>ctf-triage mystery.bin</code></td></tr>
-        <tr><td><code>stego-auto</code></td><td>Images &amp; audio: runs exiftool, binwalk-extract, zsteg (PNG LSB), steghide (empty pass), stegseek with rockyou, outguess &mdash; then hunts for the flag.</td><td><code>stego-auto secret.png</code><br>carved &rarr; <code>stego_secret.png.d/</code></td></tr>
-        <tr><td><code>hash-auto</code></td><td>Identifies a hash and cracks it with rockyou via John (auto-picks raw-md5/sha1/sha256 by length), and prints the right <code>hashcat -m</code> line for odd types.</td><td><code>hash-auto 5f4dcc3b...</code><br>or <code>hash-auto hashes.txt</code></td></tr>
-        <tr><td><code>forensics-auto</code></td><td>pcap &rarr; tshark summary + HTTP/FTP creds; zip &rarr; list + crack; disk/memory &rarr; binwalk + foremost carve, Volatility imageinfo.</td><td><code>forensics-auto capture.pcap</code><br>carved &rarr; <code>forensics_*.d/</code></td></tr>
-        <tr><td><code>crypto-auto</code></td><td>Tries base64 / hex / base32 / rot13 / reverse, runs RsaCtfTool on an RSA public key, and identifies hashes. Then nudges you to CyberChef-offline or PARI/GP.</td><td><code>crypto-auto "Q1RGe2..."</code><br>or <code>crypto-auto cipher.txt</code></td></tr>
-        <tr><td><code>flaghunt</code></td><td>Greps a whole file or folder for flag shapes like <code>CTF{...}</code>, <code>flag{...}</code>. Run it over the carved folders from the tools above.</td><td><code>flaghunt ./stego_secret.png.d</code><br>other format: <code>FLAG='picoCTF\{[^}]+\}' flaghunt .</code></td></tr>
+        <tr><td>Any file</td><td><code>ctf-triage</code></td><td>First look when you don't know the category: file type, metadata, embedded files, strings, quick flag scan. Points you to the right next step.</td><td><code>ctf-triage mystery.bin</code></td></tr>
+        <tr><td>Forensics</td><td><code>forensics-auto</code></td><td>pcap &rarr; tshark summary + HTTP/FTP creds; zip &rarr; list + crack; disk/memory &rarr; binwalk + foremost carve, Volatility imageinfo.</td><td><code>forensics-auto capture.pcap</code></td></tr>
+        <tr><td>Steganography</td><td><code>stego-auto</code></td><td>Images &amp; audio: exiftool, binwalk-extract, zsteg (PNG LSB), steghide (empty pass), stegseek+rockyou, outguess &mdash; then flag hunt.</td><td><code>stego-auto secret.png</code></td></tr>
+        <tr><td>Cryptography</td><td><code>crypto-auto</code></td><td>base64 / hex / base32 / rot13 / reverse, RsaCtfTool on an RSA public key, hash identify. Nudges you to CyberChef-offline or PARI/GP.</td><td><code>crypto-auto cipher.txt</code></td></tr>
+        <tr><td>Hashes / passwords</td><td><code>hash-auto</code></td><td>Identifies a hash and cracks with rockyou via John (auto-picks raw-md5/sha1/sha256 by length); prints the right <code>hashcat -m</code> for odd types.</td><td><code>hash-auto hashes.txt</code></td></tr>
+        <tr><td>Reverse engineering</td><td><code>rev-auto</code></td><td>Static recon of a binary: type, UPX check, checksec, flag/interesting strings, symbols of interest (strcmp/system/win), 3s ltrace. Points you to Ghidra/r2.</td><td><code>rev-auto crackme</code></td></tr>
+        <tr><td>Pwnable</td><td><code>pwn-auto</code></td><td>checksec, dangerous funcs, ROP gadgets, one_gadget on a bundled libc &mdash; and writes a ready <code>exploit.py</code> pwntools skeleton.</td><td><code>pwn-auto vuln</code></td></tr>
+        <tr><td>Mobile / APK</td><td><code>mobile-auto</code></td><td>apktool + jadx decompile, lists exported components, greps secrets / URLs / API keys / tokens, then flag hunt. Fully offline.</td><td><code>mobile-auto app.apk</code></td></tr>
+        <tr><td>Web3 / contracts</td><td><code>web3-auto</code></td><td>Runs slither vuln detectors + solc on a <code>.sol</code> file, finds secrets/addresses. For an address, shows the Foundry <code>cast</code> commands.</td><td><code>web3-auto Vault.sol</code></td></tr>
+        <tr><td>Cloud / DevSecOps</td><td><code>cloud-auto</code></td><td>Scans a repo/dir/image for secrets (gitleaks, trufflehog) and vulns/misconfig (semgrep, trivy), then flag hunt.</td><td><code>cloud-auto ./repo</code></td></tr>
+        <tr><td>Hardware</td><td><code>hw-auto</code></td><td>Firmware carve (binwalk), logic-analyser decode (sigrok), strings/flag. Points you to GNU Radio / URH for SDR captures.</td><td><code>hw-auto firmware.bin</code></td></tr>
+        <tr><td>AI / ML</td><td><code>ai-auto</code></td><td>Safely disassembles a pickle (no execution), inspects an ONNX graph, flag strings. For a prompt target, gives garak + injection probes.</td><td><code>ai-auto model.pkl</code></td></tr>
+        <tr><td>Misc / ICS</td><td><code>misc-auto</code></td><td>QR / barcode decode (zbarimg), ICS protocol hints (Modbus/S7), strings/flag. Points to qrencode / pymodbus / snap7.</td><td><code>misc-auto qr.png</code></td></tr>
+        <tr><td>Web <span class="bdg brd">needs target</span></td><td><code>web-auto</code></td><td>Headers, robots, exposed <code>.git</code>, whatweb fingerprint, ffuf dir brute, nuclei, flag in homepage. Then points to sqlmap/SSTImap/Burp.</td><td><code>web-auto http://TARGET</code></td></tr>
+        <tr><td>Networking <span class="bdg brd">needs target</span></td><td><code>net-auto</code></td><td>nmap port sweep + service/script scan, then suggests the right follow-up (SMB, SNMP, web, raw nc).</td><td><code>net-auto 10.10.10.5</code></td></tr>
+        <tr><td>OSINT <span class="bdg brd">needs internet</span></td><td><code>osint-auto</code></td><td>Detects username / email / domain and pivots: sherlock+maigret, holehe, or theHarvester+subfinder+dnsrecon.</td><td><code>osint-auto someuser</code></td></tr>
+        <tr><td>Find a flag anywhere</td><td><code>flaghunt</code></td><td>Greps a whole file or folder for flag shapes like <code>CTF{...}</code>. Run it over the carved folders above.</td><td><code>flaghunt ./carved_dir</code><br>other format: <code>FLAG='picoCTF\{[^}]+\}' flaghunt .</code></td></tr>
       </tbody>
     </table></div>
 
