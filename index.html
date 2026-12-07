@@ -122,6 +122,7 @@ td code{white-space:nowrap}
     <button role="tab" data-t="cats" aria-selected="false">Categories</button>
     <button role="tab" data-t="tools" aria-selected="false">All tools A–Z</button>
     <button role="tab" data-t="machines" aria-selected="false">Using Kali &amp; WSL</button>
+    <button role="tab" data-t="offline" aria-selected="false">Work offline</button>
     <button role="tab" data-t="online" aria-selected="false">Online tools</button>
   </div>
 </div></div>
@@ -154,6 +155,39 @@ td code{white-space:nowrap}
     <div class="filt" id="opsfilt"></div>
     <div id="ops"></div>
     <p class="hint" style="margin-top:16px">Use these tools only on CTF targets and systems you are allowed to test.</p>
+  </section>
+
+  <section class="panel" id="p-offline" hidden>
+    <p class="hint">Everything here runs <b>100% on your own machine</b> &mdash; no internet, nothing sent anywhere. Use this when the event network is isolated or you simply want zero outbound traffic. The flag always comes from the <b>tools</b> (which are exact); the local AI is only for ideas.</p>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2>The offline loop</h2>
+      <p>1. <b>Get the file in</b> &rarr; drag it onto the <code>Send to Kali</code> desktop icon (lands in <code>~/ctf/incoming</code> on both Kali machines).<br>
+      2. <b>Don't know the category?</b> &rarr; <code>cd ~/ctf/incoming</code> then <code>ctf-triage &lt;file&gt;</code> &mdash; it tells you what you're looking at.<br>
+      3. <b>Run the category auto-solver</b> (below) &mdash; one command chains all the right tools.<br>
+      4. <b>Stuck on the idea?</b> &rarr; open the <code>CTF Offline AI</code> desktop icon and ask (local model, no network).<br>
+      5. <b>Find the flag</b> &rarr; <code>flaghunt &lt;file-or-folder&gt;</code> scans everything the tools carved out.</p>
+    </div>
+
+    <h2>One-command auto-solvers</h2>
+    <p class="hint">These are installed in <code>/usr/local/bin</code> on <b>both</b> WSL Kali and the VM. Each chains the tools you already have so a flag can fall out of a single command. Carved files are saved in a folder next to the input.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Command</th><th>How it helps</th><th>How to use it</th></tr></thead>
+      <tbody>
+        <tr><td><code>ctf-triage</code></td><td>First look at <i>any</i> file when you don't know the category: file type, metadata, embedded files, strings, quick flag scan. Points you to the right next step.</td><td><code>ctf-triage mystery.bin</code></td></tr>
+        <tr><td><code>stego-auto</code></td><td>Images &amp; audio: runs exiftool, binwalk-extract, zsteg (PNG LSB), steghide (empty pass), stegseek with rockyou, outguess &mdash; then hunts for the flag.</td><td><code>stego-auto secret.png</code><br>carved &rarr; <code>stego_secret.png.d/</code></td></tr>
+        <tr><td><code>hash-auto</code></td><td>Identifies a hash and cracks it with rockyou via John (auto-picks raw-md5/sha1/sha256 by length), and prints the right <code>hashcat -m</code> line for odd types.</td><td><code>hash-auto 5f4dcc3b...</code><br>or <code>hash-auto hashes.txt</code></td></tr>
+        <tr><td><code>forensics-auto</code></td><td>pcap &rarr; tshark summary + HTTP/FTP creds; zip &rarr; list + crack; disk/memory &rarr; binwalk + foremost carve, Volatility imageinfo.</td><td><code>forensics-auto capture.pcap</code><br>carved &rarr; <code>forensics_*.d/</code></td></tr>
+        <tr><td><code>crypto-auto</code></td><td>Tries base64 / hex / base32 / rot13 / reverse, runs RsaCtfTool on an RSA public key, and identifies hashes. Then nudges you to CyberChef-offline or PARI/GP.</td><td><code>crypto-auto "Q1RGe2..."</code><br>or <code>crypto-auto cipher.txt</code></td></tr>
+        <tr><td><code>flaghunt</code></td><td>Greps a whole file or folder for flag shapes like <code>CTF{...}</code>, <code>flag{...}</code>. Run it over the carved folders from the tools above.</td><td><code>flaghunt ./stego_secret.png.d</code><br>other format: <code>FLAG='picoCTF\{[^}]+\}' flaghunt .</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="two" style="margin-top:18px">
+      <div class="box"><h2>Offline AI helper</h2><p>Desktop icon <code>CTF Offline AI</code> &rarr; a local model (via Ollama, <code>localhost</code> only). Good for &ldquo;what category is this / what should I try / explain this code&rdquo;. <b>Do not trust it for exact answers</b> (decoding, crypto math) &mdash; use the tools for those. Switch models by editing <code>MODEL=</code> in the .cmd.</p></div>
+      <div class="box"><h2>Also fully offline</h2><p>This page itself (open the HTML, no internet). <code>cyberchef</code> opens CyberChef locally. <code>gp</code> is PARI/GP for crypto. All your Kali tools. The <code>Send to Kali</code> icon copies a challenge file into both machines at once.</p></div>
+    </div>
+    <p class="hint" style="margin-top:14px">Use these only on CTF targets and files you are allowed to work on.</p>
   </section>
 
   <section class="panel" id="p-online" hidden>
@@ -330,9 +364,9 @@ let og='All';
 const OG=['All',...new Set(OPS.map(o=>o[0]))];
 function opRow(o){return `<div class="op"><div><h3>${esc(o[1])}</h3>${o[4]?`<div class="note">${esc(o[4])}</div>`:''}</div><div><div class="side">WSL Kali</div>${cmd(o[2])}</div><div><div class="side">Kali VM</div>${cmd(o[3])}</div></div>`}
 function renderOps(){ $('opsfilt').innerHTML=OG.map(g=>`<button aria-pressed="${g===og}" data-o="${esc(g)}">${esc(g)}</button>`).join(''); const gs=og==='All'?OG.slice(1):[og]; $('ops').innerHTML=gs.map(g=>`<div class="grp">${esc(g)}</div>`+OPS.filter(o=>o[0]===g).map(opRow).join('')).join(''); }
-function show(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['got','cats','tools','machines','online'].forEach(p=>$('p-'+p).hidden=p!==t); $('p-res').hidden=true; try{history.replaceState(null,'','#'+t)}catch(e){} }
+function show(t){ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['got','cats','tools','machines','offline','online'].forEach(p=>$('p-'+p).hidden=p!==t); $('p-res').hidden=true; try{history.replaceState(null,'','#'+t)}catch(e){} }
 function search(){ const q=$('q').value.trim().toLowerCase(); if(!q){ const s=document.querySelector('.tabs button[aria-selected=true]'); show(s?s.dataset.t:'got'); return; }
-  ['got','cats','tools','machines','online'].forEach(p=>$('p-'+p).hidden=true); const r=$('p-res'); r.hidden=false;
+  ['got','cats','tools','machines','offline','online'].forEach(p=>$('p-'+p).hidden=true); const r=$('p-res'); r.hidden=false;
   const gs=G.map((g,i)=>[g,i]).filter(([g])=>(g[0]+' '+g[1]+' '+g[4]+' '+C[g[2]].n).toLowerCase().includes(q));
   const cs=Object.keys(C).filter(k=>(C[k].n+' '+C[k].t.join(' ')+' '+C[k].w).toLowerCase().includes(q));
   const os=OPS.filter(o=>o.join(' ').toLowerCase().includes(q));
@@ -360,7 +394,7 @@ document.addEventListener('click',async e=>{
 $('q').addEventListener('input',search);
 $('clr').addEventListener('click',()=>{$('q').value='';search();$('q').focus();});
 renderGot(); renderCats(); renderTools(); renderOps(); renderOnline();
-const h=location.hash.slice(1); show(['got','cats','tools','machines','online'].includes(h)?h:'got');
+const h=location.hash.slice(1); show(['got','cats','tools','machines','offline','online'].includes(h)?h:'got');
 }
 </script>
 </body>
