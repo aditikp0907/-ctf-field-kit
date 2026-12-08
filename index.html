@@ -221,7 +221,7 @@ td code{white-space:nowrap}
     </table></div>
 
     <div class="two" style="margin-top:18px">
-      <div class="box"><h2>Offline AI helper</h2><p>Desktop icon <code>CTF Offline AI</code> &rarr; a local model (via Ollama, <code>localhost</code> only). Good for &ldquo;what category is this / what should I try / explain this code&rdquo;. <b>Do not trust it for exact answers</b> (decoding, crypto math) &mdash; use the tools for those. Switch models by editing <code>MODEL=</code> in the .cmd.</p></div>
+      <div class="box"><h2>Offline AI helper &mdash; how to start</h2><p><b>1.</b> Double-click <code>CTF Offline AI</code> on the Desktop. <b>2.</b> Wait a few seconds (first run loads the model). <b>3.</b> At the <code>&gt;&gt;&gt;</code> prompt, type your question. <b>4.</b> Quit with <code>/bye</code>. Ollama starts on its own &mdash; <code>localhost</code> only, no internet.<br>Default model <b>WhiteRabbitNeo 2.5</b> (offensive-security); switch by editing <code>set MODEL=</code> in the .cmd (<code>qwen2.5-coder:7b</code>, <code>dolphin3:8b</code>). Won't connect? run <code>ollama list</code> once in PowerShell to start the server. <b>Use it for ideas only</b> &mdash; the tools give the exact answer.</p></div>
       <div class="box"><h2>Also fully offline</h2><p>This page itself (open the HTML, no internet). <code>cyberchef</code> opens CyberChef locally. <code>gp</code> is PARI/GP for crypto. All your Kali tools. The <code>Send to Kali</code> icon copies a challenge file into both machines at once.</p></div>
     </div>
     <p class="hint" style="margin-top:14px">Use these only on CTF targets and files you are allowed to work on.</p>
