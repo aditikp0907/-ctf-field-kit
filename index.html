@@ -220,6 +220,17 @@ td code{white-space:nowrap}
       </tbody>
     </table></div>
 
+    <div class="box" style="margin-top:18px;border-left:4px solid var(--ink)">
+      <h2>Images &amp; APKs, fully offline</h2>
+      <p><b>Images</b> &mdash; the tools extract the flag (no AI needed):<br>
+      &bull; hidden data: <code>stego-auto pic.png</code> (zsteg, steghide, stegseek, binwalk)<br>
+      &bull; a flag written <i>in</i> the picture: OCR is built into <code>stego-auto</code> and <code>misc-auto</code> (tesseract) &mdash; it prints the visible text<br>
+      &bull; QR / barcode: <code>misc-auto qr.png</code><br>
+      &bull; want the AI to <i>look</i> at it: <code>img-ai pic.png "is there a flag?"</code> (local vision model)</p>
+      <p><b>APKs</b> &mdash; <code>mobile-auto app.apk</code> decompiles (apktool + jadx) and greps secrets / URLs / flags offline. To have the local model reason over it: <code>apk-ai app.apk</code>.</p>
+      <p><b>Feed any tool output to the model:</b> <code>rev-auto bin | ask-ai "where's the flag?"</code></p>
+      <p class="hint" style="margin:6px 0 0">The AI helpers (<code>img-ai</code>, <code>ask-ai</code>, <code>apk-ai</code>) need the local model reachable from Kali. One-time on Windows: run <code>setx OLLAMA_HOST 0.0.0.0</code> then restart Ollama (or reboot). The image/APK <b>tools above need none of that</b> &mdash; they work offline right now.</p>
+    </div>
     <div class="two" style="margin-top:18px">
       <div class="box"><h2>Offline AI helper &mdash; how to start</h2><p><b>1.</b> Double-click <code>CTF Offline AI</code> on the Desktop. <b>2.</b> Wait a few seconds (first run loads the model). <b>3.</b> At the <code>&gt;&gt;&gt;</code> prompt, type your question. <b>4.</b> Quit with <code>/bye</code>. Ollama starts on its own &mdash; <code>localhost</code> only, no internet.<br>Default model <b>WhiteRabbitNeo 2.5</b> (offensive-security); switch by editing <code>set MODEL=</code> in the .cmd (<code>qwen2.5-coder:7b</code>, <code>dolphin3:8b</code>). Won't connect? run <code>ollama list</code> once in PowerShell to start the server. <b>Use it for ideas only</b> &mdash; the tools give the exact answer.</p></div>
       <div class="box"><h2>Also fully offline</h2><p>This page itself (open the HTML, no internet). <code>cyberchef</code> opens CyberChef locally. <code>gp</code> is PARI/GP for crypto. All your Kali tools. The <code>Send to Kali</code> icon copies a challenge file into both machines at once.</p></div>
